@@ -26,7 +26,11 @@ pub type EtsOpts {
 }
 
 pub fn start(_type, _args) -> Result(Pid, actor.StartError) {
-  actor.new_with_initialiser(500, fn(subject) {
+  // This runs as the application's start function, so a timeout here stops the
+  // whole VM from booting. The first call also loads this module's callees,
+  // which on a busy host can take longer than the half second an initialiser
+  // is usually given.
+  actor.new_with_initialiser(10_000, fn(subject) {
     ets_new(MistClock, [Set, Protected, NamedTable, ReadConcurrency(True)])
     process.send(subject, SetTime)
     subject
